@@ -1,0 +1,1747 @@
+-- Ultimate Admin Script by maggakos
+-- Includes: Fly with Noclip, WalkSpeed, Fling, Spin, Teleport, Spectate, ESP, Aimbot, Notifications, and Teleportation Tab
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+local Mouse = LocalPlayer:GetMouse()
+
+-- Create main GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "UltimateAdminGUI"
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.ResetOnSpawn = false
+
+-- Main Container (Made larger as requested)
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+MainFrame.BorderColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.BorderSizePixel = 2
+MainFrame.Position = UDim2.new(0.05, 0, 0.05, 0)
+MainFrame.Size = UDim2.new(0, 380, 0, 450) -- Increased size
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+-- Title Bar
+local TitleBar = Instance.new("Frame")
+TitleBar.Name = "TitleBar"
+TitleBar.Parent = MainFrame
+TitleBar.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+TitleBar.BorderSizePixel = 0
+TitleBar.Size = UDim2.new(1, 0, 0, 30)
+
+local Title = Instance.new("TextLabel")
+Title.Name = "Title"
+Title.Parent = TitleBar
+Title.BackgroundTransparency = 1
+Title.Position = UDim2.new(0, 10, 0, 0)
+Title.Size = UDim2.new(0, 200, 1, 0)
+Title.Font = Enum.Font.SourceSansBold
+Title.Text = "Ultimate Admin GUI by maggakos"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 16
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+local CloseButton = Instance.new("TextButton")
+CloseButton.Name = "CloseButton"
+CloseButton.Parent = TitleBar
+CloseButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseButton.BorderSizePixel = 0
+CloseButton.Position = UDim2.new(1, -30, 0, 5)
+CloseButton.Size = UDim2.new(0, 20, 0, 20)
+CloseButton.Font = Enum.Font.SourceSansBold
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = 14
+
+local MinimizeButton = Instance.new("TextButton")
+MinimizeButton.Name = "MinimizeButton"
+MinimizeButton.Parent = TitleBar
+MinimizeButton.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+MinimizeButton.BorderSizePixel = 0
+MinimizeButton.Position = UDim2.new(1, -55, 0, 5)
+MinimizeButton.Size = UDim2.new(0, 20, 0, 20)
+MinimizeButton.Font = Enum.Font.SourceSansBold
+MinimizeButton.Text = "_"
+MinimizeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinimizeButton.TextSize = 14
+
+-- Tab Buttons (now 6 tabs)
+local TabContainer = Instance.new("Frame")
+TabContainer.Name = "TabContainer"
+TabContainer.Parent = MainFrame
+TabContainer.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+TabContainer.BorderSizePixel = 0
+TabContainer.Position = UDim2.new(0, 0, 0, 30)
+TabContainer.Size = UDim2.new(1, 0, 0, 30)
+
+local MovementTabButton = Instance.new("TextButton")
+MovementTabButton.Name = "MovementTabButton"
+MovementTabButton.Parent = TabContainer
+MovementTabButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+MovementTabButton.BorderSizePixel = 0
+MovementTabButton.Position = UDim2.new(0, 0, 0, 0)
+MovementTabButton.Size = UDim2.new(0.166, 0, 1, 0) -- Adjusted for 6 tabs
+MovementTabButton.Font = Enum.Font.SourceSans
+MovementTabButton.Text = "Movement"
+MovementTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+MovementTabButton.TextSize = 12 -- Smaller text to fit
+
+local PlayerTabButton = Instance.new("TextButton")
+PlayerTabButton.Name = "PlayerTabButton"
+PlayerTabButton.Parent = TabContainer
+PlayerTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+PlayerTabButton.BorderSizePixel = 0
+PlayerTabButton.Position = UDim2.new(0.166, 0, 0, 0)
+PlayerTabButton.Size = UDim2.new(0.166, 0, 1, 0)
+PlayerTabButton.Font = Enum.Font.SourceSans
+PlayerTabButton.Text = "Player"
+PlayerTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+PlayerTabButton.TextSize = 12
+
+local VisualTabButton = Instance.new("TextButton")
+VisualTabButton.Name = "VisualTabButton"
+VisualTabButton.Parent = TabContainer
+VisualTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+VisualTabButton.BorderSizePixel = 0
+VisualTabButton.Position = UDim2.new(0.332, 0, 0, 0)
+VisualTabButton.Size = UDim2.new(0.166, 0, 1, 0)
+VisualTabButton.Font = Enum.Font.SourceSans
+VisualTabButton.Text = "Visual"
+VisualTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+VisualTabButton.TextSize = 12
+
+local CombatTabButton = Instance.new("TextButton")
+CombatTabButton.Name = "CombatTabButton"
+CombatTabButton.Parent = TabContainer
+CombatTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+CombatTabButton.BorderSizePixel = 0
+CombatTabButton.Position = UDim2.new(0.498, 0, 0, 0)
+CombatTabButton.Size = UDim2.new(0.166, 0, 1, 0)
+CombatTabButton.Font = Enum.Font.SourceSans
+CombatTabButton.Text = "Combat"
+CombatTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CombatTabButton.TextSize = 12
+
+local TeleportationTabButton = Instance.new("TextButton")
+TeleportationTabButton.Name = "TeleportationTabButton"
+TeleportationTabButton.Parent = TabContainer
+TeleportationTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+TeleportationTabButton.BorderSizePixel = 0
+TeleportationTabButton.Position = UDim2.new(0.664, 0, 0, 0)
+TeleportationTabButton.Size = UDim2.new(0.166, 0, 1, 0)
+TeleportationTabButton.Font = Enum.Font.SourceSans
+TeleportationTabButton.Text = "Teleport"
+TeleportationTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+TeleportationTabButton.TextSize = 12
+
+local OtherTabButton = Instance.new("TextButton")
+OtherTabButton.Name = "OtherTabButton"
+OtherTabButton.Parent = TabContainer
+OtherTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+OtherTabButton.BorderSizePixel = 0
+OtherTabButton.Position = UDim2.new(0.83, 0, 0, 0)
+OtherTabButton.Size = UDim2.new(0.17, 0, 1, 0)
+OtherTabButton.Font = Enum.Font.SourceSans
+OtherTabButton.Text = "Other"
+OtherTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+OtherTabButton.TextSize = 12
+
+-- Content Area
+local ContentFrame = Instance.new("Frame")
+ContentFrame.Name = "ContentFrame"
+ContentFrame.Parent = MainFrame
+ContentFrame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+ContentFrame.BorderSizePixel = 0
+ContentFrame.Position = UDim2.new(0, 0, 0, 60)
+ContentFrame.Size = UDim2.new(1, 0, 1, -60)
+ContentFrame.ClipsDescendants = true
+
+-- Movement Tab
+local MovementTab = Instance.new("ScrollingFrame")
+MovementTab.Name = "MovementTab"
+MovementTab.Parent = ContentFrame
+MovementTab.BackgroundTransparency = 1
+MovementTab.BorderSizePixel = 0
+MovementTab.Size = UDim2.new(1, 0, 1, 0)
+MovementTab.CanvasSize = UDim2.new(0, 0, 2, 0)
+MovementTab.ScrollBarThickness = 5
+MovementTab.Visible = true
+
+local FlyLabel = Instance.new("TextLabel")
+FlyLabel.Name = "FlyLabel"
+FlyLabel.Parent = MovementTab
+FlyLabel.BackgroundTransparency = 1
+FlyLabel.Position = UDim2.new(0, 10, 0, 10)
+FlyLabel.Size = UDim2.new(1, -20, 0, 20)
+FlyLabel.Font = Enum.Font.SourceSansBold
+FlyLabel.Text = "Fly Controls"
+FlyLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlyLabel.TextSize = 16
+FlyLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local FlyToggle = Instance.new("TextButton")
+FlyToggle.Name = "FlyToggle"
+FlyToggle.Parent = MovementTab
+FlyToggle.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+FlyToggle.BorderSizePixel = 0
+FlyToggle.Position = UDim2.new(0, 10, 0, 40)
+FlyToggle.Size = UDim2.new(0, 100, 0, 30)
+FlyToggle.Font = Enum.Font.SourceSans
+FlyToggle.Text = "Fly: OFF"
+FlyToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlyToggle.TextSize = 14
+
+local FlySpeedLabel = Instance.new("TextLabel")
+FlySpeedLabel.Name = "FlySpeedLabel"
+FlySpeedLabel.Parent = MovementTab
+FlySpeedLabel.BackgroundTransparency = 1
+FlySpeedLabel.Position = UDim2.new(0, 120, 0, 40)
+FlySpeedLabel.Size = UDim2.new(0, 100, 0, 30)
+FlySpeedLabel.Font = Enum.Font.SourceSans
+FlySpeedLabel.Text = "Speed: 1"
+FlySpeedLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlySpeedLabel.TextSize = 14
+
+local FlySpeedIncrease = Instance.new("TextButton")
+FlySpeedIncrease.Name = "FlySpeedIncrease"
+FlySpeedIncrease.Parent = MovementTab
+FlySpeedIncrease.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+FlySpeedIncrease.BorderSizePixel = 0
+FlySpeedIncrease.Position = UDim2.new(0, 230, 0, 40)
+FlySpeedIncrease.Size = UDim2.new(0, 30, 0, 30)
+FlySpeedIncrease.Font = Enum.Font.SourceSansBold
+FlySpeedIncrease.Text = "+"
+FlySpeedIncrease.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlySpeedIncrease.TextSize = 18
+
+local FlySpeedDecrease = Instance.new("TextButton")
+FlySpeedDecrease.Name = "FlySpeedDecrease"
+FlySpeedDecrease.Parent = MovementTab
+FlySpeedDecrease.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+FlySpeedDecrease.BorderSizePixel = 0
+FlySpeedDecrease.Position = UDim2.new(0, 270, 0, 40)
+FlySpeedDecrease.Size = UDim2.new(0, 30, 0, 30)
+FlySpeedDecrease.Font = Enum.Font.SourceSansBold
+FlySpeedDecrease.Text = "-"
+FlySpeedDecrease.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlySpeedDecrease.TextSize = 18
+
+local NoclipToggle = Instance.new("TextButton")
+NoclipToggle.Name = "NoclipToggle"
+NoclipToggle.Parent = MovementTab
+NoclipToggle.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+NoclipToggle.BorderSizePixel = 0
+NoclipToggle.Position = UDim2.new(0, 10, 0, 80)
+NoclipToggle.Size = UDim2.new(0, 150, 0, 30)
+NoclipToggle.Font = Enum.Font.SourceSans
+NoclipToggle.Text = "Noclip: OFF"
+NoclipToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+NoclipToggle.TextSize = 14
+
+local WalkSpeedLabel = Instance.new("TextLabel")
+WalkSpeedLabel.Name = "WalkSpeedLabel"
+WalkSpeedLabel.Parent = MovementTab
+WalkSpeedLabel.BackgroundTransparency = 1
+WalkSpeedLabel.Position = UDim2.new(0, 10, 0, 120)
+WalkSpeedLabel.Size = UDim2.new(1, -20, 0, 20)
+WalkSpeedLabel.Font = Enum.Font.SourceSansBold
+WalkSpeedLabel.Text = "WalkSpeed"
+WalkSpeedLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+WalkSpeedLabel.TextSize = 16
+WalkSpeedLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local WalkSpeedValue = Instance.new("TextLabel")
+WalkSpeedValue.Name = "WalkSpeedValue"
+WalkSpeedValue.Parent = MovementTab
+WalkSpeedValue.BackgroundTransparency = 1
+WalkSpeedValue.Position = UDim2.new(0, 10, 0, 150)
+WalkSpeedValue.Size = UDim2.new(0, 100, 0, 30)
+WalkSpeedValue.Font = Enum.Font.SourceSans
+WalkSpeedValue.Text = "16"
+WalkSpeedValue.TextColor3 = Color3.fromRGB(255, 255, 255)
+WalkSpeedValue.TextSize = 14
+
+local WalkSpeedIncrease = Instance.new("TextButton")
+WalkSpeedIncrease.Name = "WalkSpeedIncrease"
+WalkSpeedIncrease.Parent = MovementTab
+WalkSpeedIncrease.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+WalkSpeedIncrease.BorderSizePixel = 0
+WalkSpeedIncrease.Position = UDim2.new(0, 120, 0, 150)
+WalkSpeedIncrease.Size = UDim2.new(0, 30, 0, 30)
+WalkSpeedIncrease.Font = Enum.Font.SourceSansBold
+WalkSpeedIncrease.Text = "+"
+WalkSpeedIncrease.TextColor3 = Color3.fromRGB(255, 255, 255)
+WalkSpeedIncrease.TextSize = 18
+
+local WalkSpeedDecrease = Instance.new("TextButton")
+WalkSpeedDecrease.Name = "WalkSpeedDecrease"
+WalkSpeedDecrease.Parent = MovementTab
+WalkSpeedDecrease.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+WalkSpeedDecrease.BorderSizePixel = 0
+WalkSpeedDecrease.Position = UDim2.new(0, 160, 0, 150)
+WalkSpeedDecrease.Size = UDim2.new(0, 30, 0, 30)
+WalkSpeedDecrease.Font = Enum.Font.SourceSansBold
+WalkSpeedDecrease.Text = "-"
+WalkSpeedDecrease.TextColor3 = Color3.fromRGB(255, 255, 255)
+WalkSpeedDecrease.TextSize = 18
+
+local WalkSpeedReset = Instance.new("TextButton")
+WalkSpeedReset.Name = "WalkSpeedReset"
+WalkSpeedReset.Parent = MovementTab
+WalkSpeedReset.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+WalkSpeedReset.BorderSizePixel = 0
+WalkSpeedReset.Position = UDim2.new(0, 200, 0, 150)
+WalkSpeedReset.Size = UDim2.new(0, 60, 0, 30)
+WalkSpeedReset.Font = Enum.Font.SourceSans
+WalkSpeedReset.Text = "Reset"
+WalkSpeedReset.TextColor3 = Color3.fromRGB(255, 255, 255)
+WalkSpeedReset.TextSize = 14
+
+local FlingLabel = Instance.new("TextLabel")
+FlingLabel.Name = "FlingLabel"
+FlingLabel.Parent = MovementTab
+FlingLabel.BackgroundTransparency = 1
+FlingLabel.Position = UDim2.new(0, 10, 0, 190)
+FlingLabel.Size = UDim2.new(1, -20, 0, 20)
+FlingLabel.Font = Enum.Font.SourceSansBold
+FlingLabel.Text = "Fling"
+FlingLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlingLabel.TextSize = 16
+FlingLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local FlingToggle = Instance.new("TextButton")
+FlingToggle.Name = "FlingToggle"
+FlingToggle.Parent = MovementTab
+FlingToggle.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+FlingToggle.BorderSizePixel = 0
+FlingToggle.Position = UDim2.new(0, 10, 0, 220)
+FlingToggle.Size = UDim2.new(0, 100, 0, 30)
+FlingToggle.Font = Enum.Font.SourceSans
+FlingToggle.Text = "Fling: OFF"
+FlingToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlingToggle.TextSize = 14
+
+local SpinLabel = Instance.new("TextLabel")
+SpinLabel.Name = "SpinLabel"
+SpinLabel.Parent = MovementTab
+SpinLabel.BackgroundTransparency = 1
+SpinLabel.Position = UDim2.new(0, 10, 0, 260)
+SpinLabel.Size = UDim2.new(1, -20, 0, 20)
+SpinLabel.Font = Enum.Font.SourceSansBold
+SpinLabel.Text = "Spin"
+SpinLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpinLabel.TextSize = 16
+SpinLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local SpinToggle = Instance.new("TextButton")
+SpinToggle.Name = "SpinToggle"
+SpinToggle.Parent = MovementTab
+SpinToggle.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+SpinToggle.BorderSizePixel = 0
+SpinToggle.Position = UDim2.new(0, 10, 0, 290)
+SpinToggle.Size = UDim2.new(0, 100, 0, 30)
+SpinToggle.Font = Enum.Font.SourceSans
+SpinToggle.Text = "Spin: OFF"
+SpinToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpinToggle.TextSize = 14
+
+-- Player Tab
+local PlayerTab = Instance.new("ScrollingFrame")
+PlayerTab.Name = "PlayerTab"
+PlayerTab.Parent = ContentFrame
+PlayerTab.BackgroundTransparency = 1
+PlayerTab.BorderSizePixel = 0
+PlayerTab.Size = UDim2.new(1, 0, 1, 0)
+PlayerTab.CanvasSize = UDim2.new(0, 0, 2.5, 0)
+PlayerTab.ScrollBarThickness = 5
+PlayerTab.Visible = false
+
+local TeleportLabel = Instance.new("TextLabel")
+TeleportLabel.Name = "TeleportLabel"
+TeleportLabel.Parent = PlayerTab
+TeleportLabel.BackgroundTransparency = 1
+TeleportLabel.Position = UDim2.new(0, 10, 0, 10)
+TeleportLabel.Size = UDim2.new(1, -20, 0, 20)
+TeleportLabel.Font = Enum.Font.SourceSansBold
+TeleportLabel.Text = "Teleport to Player"
+TeleportLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TeleportLabel.TextSize = 16
+TeleportLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local TeleportPlayerList = Instance.new("ScrollingFrame")
+TeleportPlayerList.Name = "TeleportPlayerList"
+TeleportPlayerList.Parent = PlayerTab
+TeleportPlayerList.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+TeleportPlayerList.BorderSizePixel = 0
+TeleportPlayerList.Position = UDim2.new(0, 10, 0, 40)
+TeleportPlayerList.Size = UDim2.new(1, -20, 0, 120)
+TeleportPlayerList.CanvasSize = UDim2.new(0, 0, 0, 0)
+TeleportPlayerList.ScrollBarThickness = 5
+
+local TeleportPlayerListLayout = Instance.new("UIListLayout")
+TeleportPlayerListLayout.Name = "TeleportPlayerListLayout"
+TeleportPlayerListLayout.Parent = TeleportPlayerList
+TeleportPlayerListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+local SpectateLabel = Instance.new("TextLabel")
+SpectateLabel.Name = "SpectateLabel"
+SpectateLabel.Parent = PlayerTab
+SpectateLabel.BackgroundTransparency = 1
+SpectateLabel.Position = UDim2.new(0, 10, 0, 170)
+SpectateLabel.Size = UDim2.new(1, -20, 0, 20)
+SpectateLabel.Font = Enum.Font.SourceSansBold
+SpectateLabel.Text = "Spectate Player"
+SpectateLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpectateLabel.TextSize = 16
+SpectateLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local SpectatePlayerList = Instance.new("ScrollingFrame")
+SpectatePlayerList.Name = "SpectatePlayerList"
+SpectatePlayerList.Parent = PlayerTab
+SpectatePlayerList.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+SpectatePlayerList.BorderSizePixel = 0
+SpectatePlayerList.Position = UDim2.new(0, 10, 0, 200)
+SpectatePlayerList.Size = UDim2.new(1, -20, 0, 120)
+SpectatePlayerList.CanvasSize = UDim2.new(0, 0, 0, 0)
+SpectatePlayerList.ScrollBarThickness = 5
+
+local SpectatePlayerListLayout = Instance.new("UIListLayout")
+SpectatePlayerListLayout.Name = "SpectatePlayerListLayout"
+SpectatePlayerListLayout.Parent = SpectatePlayerList
+SpectatePlayerListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+local SpectateToggle = Instance.new("TextButton")
+SpectateToggle.Name = "SpectateToggle"
+SpectateToggle.Parent = PlayerTab
+SpectateToggle.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+SpectateToggle.BorderSizePixel = 0
+SpectateToggle.Position = UDim2.new(0, 10, 0, 330)
+SpectateToggle.Size = UDim2.new(0, 120, 0, 30)
+SpectateToggle.Font = Enum.Font.SourceSans
+SpectateToggle.Text = "Spectate: OFF"
+SpectateToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpectateToggle.TextSize = 14
+
+local StopSpectateButton = Instance.new("TextButton")
+StopSpectateButton.Name = "StopSpectateButton"
+StopSpectateButton.Parent = PlayerTab
+StopSpectateButton.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+StopSpectateButton.BorderSizePixel = 0
+StopSpectateButton.Position = UDim2.new(0, 140, 0, 330)
+StopSpectateButton.Size = UDim2.new(0, 120, 0, 30)
+StopSpectateButton.Font = Enum.Font.SourceSans
+StopSpectateButton.Text = "Stop Spectating"
+StopSpectateButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+StopSpectateButton.TextSize = 14
+StopSpectateButton.Visible = false
+
+-- Visual Tab
+local VisualTab = Instance.new("ScrollingFrame")
+VisualTab.Name = "VisualTab"
+VisualTab.Parent = ContentFrame
+VisualTab.BackgroundTransparency = 1
+VisualTab.BorderSizePixel = 0
+VisualTab.Size = UDim2.new(1, 0, 1, 0)
+VisualTab.CanvasSize = UDim2.new(0, 0, 1, 0)
+VisualTab.ScrollBarThickness = 5
+VisualTab.Visible = false
+
+local ESPLabel = Instance.new("TextLabel")
+ESPLabel.Name = "ESPLabel"
+ESPLabel.Parent = VisualTab
+ESPLabel.BackgroundTransparency = 1
+ESPLabel.Position = UDim2.new(0, 10, 0, 10)
+ESPLabel.Size = UDim2.new(1, -20, 0, 20)
+ESPLabel.Font = Enum.Font.SourceSansBold
+ESPLabel.Text = "ESP"
+ESPLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+ESPLabel.TextSize = 16
+ESPLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local ESPToggle = Instance.new("TextButton")
+ESPToggle.Name = "ESPToggle"
+ESPToggle.Parent = VisualTab
+ESPToggle.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+ESPToggle.BorderSizePixel = 0
+ESPToggle.Position = UDim2.new(0, 10, 0, 40)
+ESPToggle.Size = UDim2.new(0, 100, 0, 30)
+ESPToggle.Font = Enum.Font.SourceSans
+ESPToggle.Text = "ESP: OFF"
+ESPToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+ESPToggle.TextSize = 14
+
+-- Combat Tab
+local CombatTab = Instance.new("ScrollingFrame")
+CombatTab.Name = "CombatTab"
+CombatTab.Parent = ContentFrame
+CombatTab.BackgroundTransparency = 1
+CombatTab.BorderSizePixel = 0
+CombatTab.Size = UDim2.new(1, 0, 1, 0)
+CombatTab.CanvasSize = UDim2.new(0, 0, 1, 0)
+CombatTab.ScrollBarThickness = 5
+CombatTab.Visible = false
+
+local AimbotLabel = Instance.new("TextLabel")
+AimbotLabel.Name = "AimbotLabel"
+AimbotLabel.Parent = CombatTab
+AimbotLabel.BackgroundTransparency = 1
+AimbotLabel.Position = UDim2.new(0, 10, 0, 10)
+AimbotLabel.Size = UDim2.new(1, -20, 0, 20)
+AimbotLabel.Font = Enum.Font.SourceSansBold
+AimbotLabel.Text = "Aimbot"
+AimbotLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+AimbotLabel.TextSize = 16
+AimbotLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local AimbotToggle = Instance.new("TextButton")
+AimbotToggle.Name = "AimbotToggle"
+AimbotToggle.Parent = CombatTab
+AimbotToggle.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+AimbotToggle.BorderSizePixel = 0
+AimbotToggle.Position = UDim2.new(0, 10, 0, 40)
+AimbotToggle.Size = UDim2.new(0, 100, 0, 30)
+AimbotToggle.Font = Enum.Font.SourceSans
+AimbotToggle.Text = "Aimbot: OFF"
+AimbotToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+AimbotToggle.TextSize = 14
+
+local AimbotKeybindLabel = Instance.new("TextLabel")
+AimbotKeybindLabel.Name = "AimbotKeybindLabel"
+AimbotKeybindLabel.Parent = CombatTab
+AimbotKeybindLabel.BackgroundTransparency = 1
+AimbotKeybindLabel.Position = UDim2.new(0, 120, 0, 40)
+AimbotKeybindLabel.Size = UDim2.new(0, 150, 0, 30)
+AimbotKeybindLabel.Font = Enum.Font.SourceSans
+AimbotKeybindLabel.Text = "Toggle Key: F2"
+AimbotKeybindLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+AimbotKeybindLabel.TextSize = 14
+
+-- NEW: Click to Teleport Label
+local ClickTeleportLabel = Instance.new("TextLabel")
+ClickTeleportLabel.Name = "ClickTeleportLabel"
+ClickTeleportLabel.Parent = CombatTab
+ClickTeleportLabel.BackgroundTransparency = 1
+ClickTeleportLabel.Position = UDim2.new(0, 10, 0, 80)
+ClickTeleportLabel.Size = UDim2.new(1, -20, 0, 20)
+ClickTeleportLabel.Font = Enum.Font.SourceSansBold
+ClickTeleportLabel.Text = "Click to Teleport"
+ClickTeleportLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+ClickTeleportLabel.TextSize = 16
+ClickTeleportLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+-- NEW: Click to Teleport Status (Non-clickable)
+local ClickTeleportStatus = Instance.new("TextLabel")
+ClickTeleportStatus.Name = "ClickTeleportStatus"
+ClickTeleportStatus.Parent = CombatTab
+ClickTeleportStatus.BackgroundTransparency = 1
+ClickTeleportStatus.Position = UDim2.new(0, 10, 0, 110)
+ClickTeleportStatus.Size = UDim2.new(0, 100, 0, 30)
+ClickTeleportStatus.Font = Enum.Font.SourceSans
+ClickTeleportStatus.Text = "OFF"
+ClickTeleportStatus.TextColor3 = Color3.fromRGB(255, 255, 255)
+ClickTeleportStatus.TextSize = 14
+
+-- Teleportation Tab (NEW)
+local TeleportationTab = Instance.new("ScrollingFrame")
+TeleportationTab.Name = "TeleportationTab"
+TeleportationTab.Parent = ContentFrame
+TeleportationTab.BackgroundTransparency = 1
+TeleportationTab.BorderSizePixel = 0
+TeleportationTab.Size = UDim2.new(1, 0, 1, 0)
+TeleportationTab.CanvasSize = UDim2.new(0, 0, 1, 0)
+TeleportationTab.ScrollBarThickness = 5
+TeleportationTab.Visible = false
+
+local TeleportationLabel = Instance.new("TextLabel")
+TeleportationLabel.Name = "TeleportationLabel"
+TeleportationLabel.Parent = TeleportationTab
+TeleportationLabel.BackgroundTransparency = 1
+TeleportationLabel.Position = UDim2.new(0, 10, 0, 10)
+TeleportationLabel.Size = UDim2.new(1, -20, 0, 20)
+TeleportationLabel.Font = Enum.Font.SourceSansBold
+TeleportationLabel.Text = "Location Teleportation"
+TeleportationLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TeleportationLabel.TextSize = 16
+TeleportationLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local SaveLocationButton = Instance.new("TextButton")
+SaveLocationButton.Name = "SaveLocationButton"
+SaveLocationButton.Parent = TeleportationTab
+SaveLocationButton.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+SaveLocationButton.BorderSizePixel = 0
+SaveLocationButton.Position = UDim2.new(0, 10, 0, 40)
+SaveLocationButton.Size = UDim2.new(1, -20, 0, 30)
+SaveLocationButton.Font = Enum.Font.SourceSans
+SaveLocationButton.Text = "Save Current Location"
+SaveLocationButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+SaveLocationButton.TextSize = 14
+
+local TeleportToLocationButton = Instance.new("TextButton")
+TeleportToLocationButton.Name = "TeleportToLocationButton"
+TeleportToLocationButton.Parent = TeleportationTab
+TeleportToLocationButton.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+TeleportToLocationButton.BorderSizePixel = 0
+TeleportToLocationButton.Position = UDim2.new(0, 10, 0, 80)
+TeleportToLocationButton.Size = UDim2.new(1, -20, 0, 30)
+TeleportToLocationButton.Font = Enum.Font.SourceSans
+TeleportToLocationButton.Text = "Teleport to Saved Location"
+TeleportToLocationButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+TeleportToLocationButton.TextSize = 14
+
+local ResetLocationButton = Instance.new("TextButton")
+ResetLocationButton.Name = "ResetLocationButton"
+ResetLocationButton.Parent = TeleportationTab
+ResetLocationButton.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+ResetLocationButton.BorderSizePixel = 0
+ResetLocationButton.Position = UDim2.new(0, 10, 0, 120)
+ResetLocationButton.Size = UDim2.new(1, -20, 0, 30)
+ResetLocationButton.Font = Enum.Font.SourceSans
+ResetLocationButton.Text = "Reset Saved Location"
+ResetLocationButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ResetLocationButton.TextSize = 14
+
+local LocationStatusLabel = Instance.new("TextLabel")
+LocationStatusLabel.Name = "LocationStatusLabel"
+LocationStatusLabel.Parent = TeleportationTab
+LocationStatusLabel.BackgroundTransparency = 1
+LocationStatusLabel.Position = UDim2.new(0, 10, 0, 160)
+LocationStatusLabel.Size = UDim2.new(1, -20, 0, 20)
+LocationStatusLabel.Font = Enum.Font.SourceSans
+LocationStatusLabel.Text = "No location saved"
+LocationStatusLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+LocationStatusLabel.TextSize = 14
+LocationStatusLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Other Tab
+local OtherTab = Instance.new("ScrollingFrame")
+OtherTab.Name = "OtherTab"
+OtherTab.Parent = ContentFrame
+OtherTab.BackgroundTransparency = 1
+OtherTab.BorderSizePixel = 0
+OtherTab.Size = UDim2.new(1, 0, 1, 0)
+OtherTab.CanvasSize = UDim2.new(0, 0, 1, 0)
+OtherTab.ScrollBarThickness = 5
+OtherTab.Visible = false
+
+local RejoinButton = Instance.new("TextButton")
+RejoinButton.Name = "RejoinButton"
+RejoinButton.Parent = OtherTab
+RejoinButton.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+RejoinButton.BorderSizePixel = 0
+RejoinButton.Position = UDim2.new(0, 10, 0, 10)
+RejoinButton.Size = UDim2.new(0, 150, 0, 30)
+RejoinButton.Font = Enum.Font.SourceSans
+RejoinButton.Text = "Rejoin Server"
+RejoinButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+RejoinButton.TextSize = 14
+
+local ResetCharacterButton = Instance.new("TextButton")
+ResetCharacterButton.Name = "ResetCharacterButton"
+ResetCharacterButton.Parent = OtherTab
+ResetCharacterButton.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+ResetCharacterButton.BorderSizePixel = 0
+ResetCharacterButton.Position = UDim2.new(0, 10, 0, 50)
+ResetCharacterButton.Size = UDim2.new(0, 150, 0, 30)
+ResetCharacterButton.Font = Enum.Font.SourceSans
+ResetCharacterButton.Text = "Reset Character"
+ResetCharacterButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ResetCharacterButton.TextSize = 14
+
+-- Notification System
+local NotificationFrame = Instance.new("Frame")
+NotificationFrame.Name = "NotificationFrame"
+NotificationFrame.Parent = ScreenGui
+NotificationFrame.BackgroundTransparency = 1
+NotificationFrame.Position = UDim2.new(1, -300, 1, -150)
+NotificationFrame.Size = UDim2.new(0, 290, 0, 140)
+
+local NotificationLayout = Instance.new("UIListLayout")
+NotificationLayout.Name = "NotificationLayout"
+NotificationLayout.Parent = NotificationFrame
+NotificationLayout.SortOrder = Enum.SortOrder.LayoutOrder
+NotificationLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+NotificationLayout.Padding = UDim.new(0, 5)
+
+-- Variables
+local flyEnabled = false
+local flySpeed = 1
+local noclipEnabled = false
+local flingEnabled = false
+local spinEnabled = false
+local espEnabled = false
+local spectateEnabled = false
+local aimbotEnabled = false
+local originalWalkSpeed = 16
+local originalJumpPower = 50
+local flyConnections = {}
+local noclipConnection = nil
+local flingConnection = nil
+local spinConnection = nil
+local espConnections = {}
+local spectateConnection = nil
+local currentSpectateTarget = nil
+local isMinimized = false
+local savedLocation = nil -- New variable for teleportation
+local clickTeleportEnabled = false -- NEW: Click to teleport state
+
+-- Fly variables from the requested script
+local speeds = 1
+local nowe = false
+local tpwalking = false
+local bg = nil
+local bv = nil
+
+-- Functions
+local function createNotification(title, text, duration)
+    duration = duration or 5
+    
+    local notification = Instance.new("Frame")
+    notification.Name = "Notification"
+    notification.Parent = NotificationFrame
+    notification.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    notification.BorderSizePixel = 0
+    notification.Size = UDim2.new(1, 0, 0, 50)
+    notification.ZIndex = 10
+    
+    local titleLabel = Instance.new("TextLabel")
+    titleLabel.Name = "TitleLabel"
+    titleLabel.Parent = notification
+    titleLabel.BackgroundTransparency = 1
+    titleLabel.Position = UDim2.new(0, 10, 0, 5)
+    titleLabel.Size = UDim2.new(1, -20, 0, 20)
+    titleLabel.Font = Enum.Font.SourceSansBold
+    titleLabel.Text = title
+    titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    titleLabel.TextSize = 16
+    titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+    
+    local textLabel = Instance.new("TextLabel")
+    textLabel.Name = "TextLabel"
+    textLabel.Parent = notification
+    textLabel.BackgroundTransparency = 1
+    textLabel.Position = UDim2.new(0, 10, 0, 25)
+    textLabel.Size = UDim2.new(1, -20, 0, 20)
+    textLabel.Font = Enum.Font.SourceSans
+    textLabel.Text = text
+    textLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+    textLabel.TextSize = 14
+    textLabel.TextXAlignment = Enum.TextXAlignment.Left
+    
+    local tweenInfo = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    local showTween = TweenService:Create(notification, tweenInfo, {Position = UDim2.new(0, 0, 0, 0)})
+    showTween:Play()
+    
+    task.delay(duration, function()
+        local hideTween = TweenService:Create(notification, tweenInfo, {Position = UDim2.new(1, 0, 0, 0)})
+        hideTween:Play()
+        hideTween.Completed:Connect(function()
+            notification:Destroy()
+        end)
+    end)
+end
+
+local function updatePlayerList()
+    -- Clear both player lists
+    for _, child in ipairs(TeleportPlayerList:GetChildren()) do
+        if child:IsA("TextButton") then
+            child:Destroy()
+        end
+    end
+    
+    for _, child in ipairs(SpectatePlayerList:GetChildren()) do
+        if child:IsA("TextButton") then
+            child:Destroy()
+        end
+    end
+    
+    -- Populate both player lists
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            -- Teleport player list
+            local teleportButton = Instance.new("TextButton")
+            teleportButton.Name = player.Name
+            teleportButton.Parent = TeleportPlayerList
+            teleportButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+            teleportButton.BorderSizePixel = 0
+            teleportButton.Size = UDim2.new(1, 0, 0, 30)
+            teleportButton.Font = Enum.Font.SourceSans
+            teleportButton.Text = player.Name
+            teleportButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+            teleportButton.TextSize = 14
+            
+            teleportButton.MouseButton1Click:Connect(function()
+                if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and
+                   player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                    LocalPlayer.Character.HumanoidRootPart.CFrame = player.Character.HumanoidRootPart.CFrame
+                    createNotification("Teleport", "Teleported to " .. player.Name, 3)
+                else
+                    createNotification("Teleport", "Cannot teleport - Character not found", 3)
+                end
+            end)
+            
+            -- Spectate player list
+            local spectateButton = Instance.new("TextButton")
+            spectateButton.Name = player.Name
+            spectateButton.Parent = SpectatePlayerList
+            spectateButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+            spectateButton.BorderSizePixel = 0
+            spectateButton.Size = UDim2.new(1, 0, 0, 30)
+            spectateButton.Font = Enum.Font.SourceSans
+            spectateButton.Text = player.Name
+            spectateButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+            spectateButton.TextSize = 14
+            
+            spectateButton.MouseButton1Click:Connect(function()
+                if spectateEnabled and player.Character then
+                    local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+                    if humanoid then
+                        Camera.CameraSubject = humanoid
+                        currentSpectateTarget = player
+                        createNotification("Spectate", "Now spectating " .. player.Name, 3)
+                    end
+                else
+                    createNotification("Spectate", "Enable spectate mode first", 3)
+                end
+            end)
+        end
+    end
+    
+    TeleportPlayerList.CanvasSize = UDim2.new(0, 0, 0, #TeleportPlayerList:GetChildren() * 35)
+    SpectatePlayerList.CanvasSize = UDim2.new(0, 0, 0, #SpectatePlayerList:GetChildren() * 35)
+end
+
+-- New Fly System based on the requested script
+local function toggleFly()
+    flyEnabled = not flyEnabled
+    FlyToggle.Text = "Fly: " .. (flyEnabled and "ON" or "OFF")
+    
+    if flyEnabled then
+        createNotification("Fly", "Fly enabled", 3)
+        
+        local speaker = game:GetService("Players").LocalPlayer
+        local chr = chr or speaker.Character
+        local hum = chr and chr:FindFirstChildWhichIsA("Humanoid")
+        
+        nowe = true
+        
+        for i = 1, speeds do
+            spawn(function()
+                local hb = game:GetService("RunService").Heartbeat	
+                tpwalking = true
+                local chr = game.Players.LocalPlayer.Character
+                local hum = chr and chr:FindFirstChildWhichIsA("Humanoid")
+                while tpwalking and hb:Wait() and chr and hum and hum.Parent do
+                    if hum.MoveDirection.Magnitude > 0 then
+                        chr:TranslateBy(hum.MoveDirection)
+                    end
+                end
+            end)
+        end
+        
+        game.Players.LocalPlayer.Character.Animate.Disabled = true
+        local Char = game.Players.LocalPlayer.Character
+        local Hum = Char:FindFirstChildOfClass("Humanoid") or Char:FindFirstChildOfClass("AnimationController")
+
+        for i,v in next, Hum:GetPlayingAnimationTracks() do
+            v:AdjustSpeed(0)
+        end
+        
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Climbing,false)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown,false)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Flying,false)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Freefall,false)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.GettingUp,false)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping,false)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Landed,false)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Physics,false)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.PlatformStanding,false)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll,false)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Running,false)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.RunningNoPhysics,false)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated,false)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.StrafingNoPhysics,false)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Swimming,false)
+        speaker.Character.Humanoid:ChangeState(Enum.HumanoidStateType.Swimming)
+        
+        if game:GetService("Players").LocalPlayer.Character:FindFirstChildOfClass("Humanoid").RigType == Enum.HumanoidRigType.R6 then
+            local plr = game.Players.LocalPlayer
+            local torso = plr.Character.Torso
+            local flying = true
+            local deb = true
+            local ctrl = {f = 0, b = 0, l = 0, r = 0}
+            local lastctrl = {f = 0, b = 0, l = 0, r = 0}
+            local maxspeed = 50
+            local speed = 0
+
+            bg = Instance.new("BodyGyro", torso)
+            bg.P = 9e4
+            bg.maxTorque = Vector3.new(9e9, 9e9, 9e9)
+            bg.cframe = torso.CFrame
+            bv = Instance.new("BodyVelocity", torso)
+            bv.velocity = Vector3.new(0,0.1,0)
+            bv.maxForce = Vector3.new(9e9, 9e9, 9e9)
+            
+            if nowe == true then
+                plr.Character.Humanoid.PlatformStand = true
+            end
+            
+            -- Flight control function
+            local flightLoop = RunService.RenderStepped:Connect(function()
+                if not nowe or not flyEnabled then
+                    flightLoop:Disconnect()
+                    return
+                end
+
+                if ctrl.l + ctrl.r ~= 0 or ctrl.f + ctrl.b ~= 0 then
+                    speed = speed + 0.5 + (speed/maxspeed)
+                    if speed > maxspeed then
+                        speed = maxspeed
+                    end
+                elseif not (ctrl.l + ctrl.r ~= 0 or ctrl.f + ctrl.b ~= 0) and speed ~= 0 then
+                    speed = speed - 1
+                    if speed < 0 then
+                        speed = 0
+                    end
+                end
+                
+                if (ctrl.l + ctrl.r) ~= 0 or (ctrl.f + ctrl.b) ~= 0 then
+                    bv.velocity = ((game.Workspace.CurrentCamera.CoordinateFrame.lookVector * (ctrl.f+ctrl.b)) + ((game.Workspace.CurrentCamera.CoordinateFrame * CFrame.new(ctrl.l+ctrl.r,(ctrl.f+ctrl.b)*.2,0).p) - game.Workspace.CurrentCamera.CoordinateFrame.p))*speed
+                    lastctrl = {f = ctrl.f, b = ctrl.b, l = ctrl.l, r = ctrl.r}
+                elseif (ctrl.l + ctrl.r) == 0 and (ctrl.f + ctrl.b) == 0 and speed ~= 0 then
+                    bv.velocity = ((game.Workspace.CurrentCamera.CoordinateFrame.lookVector * (lastctrl.f+lastctrl.b)) + ((game.Workspace.CurrentCamera.CoordinateFrame * CFrame.new(lastctrl.l+lastctrl.r,(lastctrl.f+lastctrl.b)*.2,0).p) - game.Workspace.CurrentCamera.CoordinateFrame.p))*speed
+                else
+                    bv.velocity = Vector3.new(0,0,0)
+                end
+                
+                bg.cframe = game.Workspace.CurrentCamera.CoordinateFrame * CFrame.Angles(-math.rad((ctrl.f+ctrl.b)*50*speed/maxspeed),0,0)
+            end)
+            
+            -- Input handling
+            local function handleInput(input, gameProcessed)
+                if gameProcessed then return end
+                
+                if input.KeyCode == Enum.KeyCode.W then
+                    ctrl.f = 1
+                elseif input.KeyCode == Enum.KeyCode.S then
+                    ctrl.b = -1
+                elseif input.KeyCode == Enum.KeyCode.A then
+                    ctrl.l = -1
+                elseif input.KeyCode == Enum.KeyCode.D then
+                    ctrl.r = 1
+                end
+            end
+            
+            local function handleInputEnd(input, gameProcessed)
+                if gameProcessed then return end
+                
+                if input.KeyCode == Enum.KeyCode.W then
+                    ctrl.f = 0
+                elseif input.KeyCode == Enum.KeyCode.S then
+                    ctrl.b = 0
+                elseif input.KeyCode == Enum.KeyCode.A then
+                    ctrl.l = 0
+                elseif input.KeyCode == Enum.KeyCode.D then
+                    ctrl.r = 0
+                end
+            end
+            
+            -- Connect input events
+            table.insert(flyConnections, UserInputService.InputBegan:Connect(handleInput))
+            table.insert(flyConnections, UserInputService.InputEnded:Connect(handleInputEnd))
+            
+        else
+            -- R15 fly code
+            local plr = game.Players.LocalPlayer
+            local UpperTorso = plr.Character.UpperTorso
+            local flying = true
+            local deb = true
+            local ctrl = {f = 0, b = 0, l = 0, r = 0}
+            local lastctrl = {f = 0, b = 0, l = 0, r = 0}
+            local maxspeed = 50
+            local speed = 0
+
+            bg = Instance.new("BodyGyro", UpperTorso)
+            bg.P = 9e4
+            bg.maxTorque = Vector3.new(9e9, 9e9, 9e9)
+            bg.cframe = UpperTorso.CFrame
+            bv = Instance.new("BodyVelocity", UpperTorso)
+            bv.velocity = Vector3.new(0,0.1,0)
+            bv.maxForce = Vector3.new(9e9, 9e9, 9e9)
+            
+            if nowe == true then
+                plr.Character.Humanoid.PlatformStand = true
+            end
+            
+            -- Flight control function for R15
+            local flightLoop = RunService.Heartbeat:Connect(function()
+                if not nowe or not flyEnabled then
+                    flightLoop:Disconnect()
+                    return
+                end
+
+                if ctrl.l + ctrl.r ~= 0 or ctrl.f + ctrl.b ~= 0 then
+                    speed = speed + 0.5 + (speed/maxspeed)
+                    if speed > maxspeed then
+                        speed = maxspeed
+                    end
+                elseif not (ctrl.l + ctrl.r ~= 0 or ctrl.f + ctrl.b ~= 0) and speed ~= 0 then
+                    speed = speed - 1
+                    if speed < 0 then
+                        speed = 0
+                    end
+                end
+                
+                if (ctrl.l + ctrl.r) ~= 0 or (ctrl.f + ctrl.b) ~= 0 then
+                    bv.velocity = ((game.Workspace.CurrentCamera.CoordinateFrame.lookVector * (ctrl.f+ctrl.b)) + ((game.Workspace.CurrentCamera.CoordinateFrame * CFrame.new(ctrl.l+ctrl.r,(ctrl.f+ctrl.b)*.2,0).p) - game.Workspace.CurrentCamera.CoordinateFrame.p))*speed
+                    lastctrl = {f = ctrl.f, b = ctrl.b, l = ctrl.l, r = ctrl.r}
+                elseif (ctrl.l + ctrl.r) == 0 and (ctrl.f + ctrl.b) == 0 and speed ~= 0 then
+                    bv.velocity = ((game.Workspace.CurrentCamera.CoordinateFrame.lookVector * (lastctrl.f+lastctrl.b)) + ((game.Workspace.CurrentCamera.CoordinateFrame * CFrame.new(lastctrl.l+lastctrl.r,(lastctrl.f+lastctrl.b)*.2,0).p) - game.Workspace.CurrentCamera.CoordinateFrame.p))*speed
+                else
+                    bv.velocity = Vector3.new(0,0,0)
+                end
+
+                bg.cframe = game.Workspace.CurrentCamera.CoordinateFrame * CFrame.Angles(-math.rad((ctrl.f+ctrl.b)*50*speed/maxspeed),0,0)
+            end)
+            
+            -- Input handling for R15
+            local function handleInput(input, gameProcessed)
+                if gameProcessed then return end
+                
+                if input.KeyCode == Enum.KeyCode.W then
+                    ctrl.f = 1
+                elseif input.KeyCode == Enum.KeyCode.S then
+                    ctrl.b = -1
+                elseif input.KeyCode == Enum.KeyCode.A then
+                    ctrl.l = -1
+                elseif input.KeyCode == Enum.KeyCode.D then
+                    ctrl.r = 1
+                end
+            end
+            
+            local function handleInputEnd(input, gameProcessed)
+                if gameProcessed then return end
+                
+                if input.KeyCode == Enum.KeyCode.W then
+                    ctrl.f = 0
+                elseif input.KeyCode == Enum.KeyCode.S then
+                    ctrl.b = 0
+                elseif input.KeyCode == Enum.KeyCode.A then
+                    ctrl.l = 0
+                elseif input.KeyCode == Enum.KeyCode.D then
+                    ctrl.r = 0
+                end
+            end
+            
+            -- Connect input events
+            table.insert(flyConnections, UserInputService.InputBegan:Connect(handleInput))
+            table.insert(flyConnections, UserInputService.InputEnded:Connect(handleInputEnd))
+        end
+        
+        -- Enable noclip when flying
+        if not noclipEnabled then
+            toggleNoclip()
+        end
+        
+    else
+        createNotification("Fly", "Fly disabled", 3)
+        
+        nowe = false
+        tpwalking = false
+        
+        -- Disconnect input events
+        for _, connection in ipairs(flyConnections) do
+            connection:Disconnect()
+        end
+        flyConnections = {}
+        
+        -- Clean up flight objects
+        if bg then
+            bg:Destroy()
+            bg = nil
+        end
+        if bv then
+            bv:Destroy()
+            bv = nil
+        end
+        
+        -- Reset character state
+        local speaker = game:GetService("Players").LocalPlayer
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Climbing,true)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown,true)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Flying,true)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Freefall,true)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.GettingUp,true)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping,true)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Landed,true)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Physics,true)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.PlatformStanding,true)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll,true)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Running,true)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.RunningNoPhysics,true)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated,true)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.StrafingNoPhysics,true)
+        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Swimming,true)
+        speaker.Character.Humanoid:ChangeState(Enum.HumanoidStateType.RunningNoPhysics)
+        
+        if game.Players.LocalPlayer.Character then
+            game.Players.LocalPlayer.Character.Animate.Disabled = false
+            game.Players.LocalPlayer.Character.Humanoid.PlatformStand = false
+        end
+    end
+end
+
+local function changeFlySpeed(increase)
+    if increase then
+        speeds = speeds + 1
+    else
+        speeds = math.max(1, speeds - 1)
+    end
+    FlySpeedLabel.Text = "Speed: " .. speeds
+    
+    if nowe == true then
+        tpwalking = false
+        for i = 1, speeds do
+            spawn(function()
+                local hb = game:GetService("RunService").Heartbeat	
+                tpwalking = true
+                local chr = game.Players.LocalPlayer.Character
+                local hum = chr and chr:FindFirstChildWhichIsA("Humanoid")
+                while tpwalking and hb:Wait() and chr and hum and hum.Parent do
+                    if hum.MoveDirection.Magnitude > 0 then
+                        chr:TranslateBy(hum.MoveDirection)
+                    end
+                end
+            end)
+        end
+    end
+end
+
+local function toggleNoclip()
+    noclipEnabled = not noclipEnabled
+    NoclipToggle.Text = "Noclip: " .. (noclipEnabled and "ON" or "OFF")
+    
+    if noclipEnabled then
+        createNotification("Noclip", "Noclip enabled", 3)
+        
+        if noclipConnection then
+            noclipConnection:Disconnect()
+        end
+        
+        noclipConnection = RunService.Stepped:Connect(function()
+            if LocalPlayer.Character then
+                for _, part in ipairs(LocalPlayer.Character:GetDescendants()) do
+                    if part:IsA("BasePart") and part.CanCollide then
+                        part.CanCollide = false
+                    end
+                end
+            end
+        end)
+    else
+        createNotification("Noclip", "Noclip disabled", 3)
+        
+        if noclipConnection then
+            noclipConnection:Disconnect()
+            noclipConnection = nil
+        end
+        
+        if LocalPlayer.Character then
+            for _, part in ipairs(LocalPlayer.Character:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.CanCollide = true
+                end
+            end
+        end
+    end
+end
+
+local function toggleFling()
+    flingEnabled = not flingEnabled
+    FlingToggle.Text = "Fling: " .. (flingEnabled and "ON" or "OFF")
+    
+    if flingEnabled then
+        createNotification("Fling", "Fling enabled - Touch players to fling them", 3)
+        
+        if flingConnection then
+            flingConnection:Disconnect()
+        end
+        
+        flingConnection = RunService.Heartbeat:Connect(function()
+            if flingEnabled and LocalPlayer.Character then
+                local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                if hrp then
+                    local vel = hrp.Velocity
+                    hrp.Velocity = vel * 10000 + Vector3.new(0, 10000, 0)
+                    RunService.RenderStepped:Wait()
+                    hrp.Velocity = vel
+                    RunService.Stepped:Wait()
+                    hrp.Velocity = vel + Vector3.new(0, 0.1, 0)
+                end
+            end
+        end)
+    else
+        createNotification("Fling", "Fling disabled", 3)
+        
+        if flingConnection then
+            flingConnection:Disconnect()
+            flingConnection = nil
+        end
+    end
+end
+
+local function toggleSpin()
+    spinEnabled = not spinEnabled
+    SpinToggle.Text = "Spin: " .. (spinEnabled and "ON" or "OFF")
+    
+    if spinEnabled then
+        createNotification("Spin", "Spin enabled", 3)
+        
+        if spinConnection then
+            spinConnection:Disconnect()
+        end
+        
+        spinConnection = RunService.Heartbeat:Connect(function()
+            if spinEnabled and LocalPlayer.Character then
+                local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                if hrp then
+                    hrp.CFrame = hrp.CFrame * CFrame.Angles(0, math.rad(30), 0)
+                end
+            end
+        end)
+    else
+        createNotification("Spin", "Spin disabled", 3)
+        
+        if spinConnection then
+            spinConnection:Disconnect()
+            spinConnection = nil
+        end
+    end
+end
+
+-- NEW: Click to Teleport Function
+local function handleClickTeleport(input, gameProcessed)
+    if gameProcessed then return end
+    
+    -- Check if Ctrl+Alt+Left Click is pressed
+    if input.UserInputType == Enum.UserInputType.MouseButton1 and
+       UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) and
+       UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) then
+        
+        -- Teleport to mouse position
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            local targetPos = Mouse.Hit.Position
+            LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(targetPos)
+            createNotification("Click Teleport", "Teleported to cursor position", 3)
+        end
+    end
+end
+
+-- NEW: Toggle Click to Teleport
+local function toggleClickTeleport()
+    clickTeleportEnabled = not clickTeleportEnabled
+    
+    if clickTeleportEnabled then
+        ClickTeleportStatus.Text = "ON"
+        UserInputService.InputBegan:Connect(handleClickTeleport)
+        createNotification("Click Teleport", "Enabled - Press Ctrl+Alt+Left Click to teleport", 3)
+    else
+        ClickTeleportStatus.Text = "OFF"
+        createNotification("Click Teleport", "Disabled", 3)
+    end
+end
+
+-- New ESP System based on the requested script
+local function createESP(target)
+    if target == LocalPlayer then return end
+    if not target.Character then return end
+
+    -- Highlight
+    local highlight = Instance.new("Highlight")
+    highlight.Name = target.Name .. "ESP"
+    highlight.FillColor = Color3.new(1, 0, 0) -- Red for highlight
+    highlight.OutlineColor = Color3.new(1, 0, 0)
+    highlight.FillTransparency = 0.8
+    highlight.OutlineTransparency = 0
+    highlight.Parent = target.Character
+
+    -- Billboard for health and name
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = target.Name .. "Info"
+    billboard.Adornee = target.Character:WaitForChild("Head")
+    billboard.Size = UDim2.new(0, 200, 0, 50)
+    billboard.StudsOffset = Vector3.new(0, 2, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Parent = target.Character
+
+    -- Health label (above the name)
+    local healthLabel = Instance.new("TextLabel")
+    healthLabel.TextColor3 = Color3.new(0, 1, 0) -- Start green
+    healthLabel.TextSize = 16
+    healthLabel.Font = Enum.Font.SourceSansBold
+    healthLabel.BackgroundTransparency = 1
+    healthLabel.Size = UDim2.new(1, 0, 0, 20)
+    healthLabel.Position = UDim2.new(0, 0, 0, 0)
+    healthLabel.Parent = billboard
+
+    -- Name label
+    local nameLabel = Instance.new("TextLabel")
+    nameLabel.Text = target.Name
+    nameLabel.TextColor3 = Color3.new(1, 0, 0) -- Red
+    nameLabel.TextSize = 18
+    nameLabel.Font = Enum.Font.SourceSansBold
+    nameLabel.BackgroundTransparency = 1
+    nameLabel.Size = UDim2.new(1, 0, 0, 25)
+    nameLabel.Position = UDim2.new(0, 0, 0, 20)
+    nameLabel.Parent = billboard
+
+    -- Update loop for health
+    local updateConnection
+    updateConnection = RunService.RenderStepped:Connect(function()
+        if target.Character and highlight.Parent and billboard.Parent then
+            local humanoid = target.Character:FindFirstChild("Humanoid")
+            if humanoid then
+                healthLabel.Text = "Health: " .. math.floor(humanoid.Health)
+                -- Color gradient: green (high) -> yellow (medium) -> red (low)
+                local healthRatio = humanoid.Health / humanoid.MaxHealth
+                if healthRatio > 0.5 then
+                    healthLabel.TextColor3 = Color3.new(0, 1, 0)
+                elseif healthRatio > 0.2 then
+                    healthLabel.TextColor3 = Color3.new(1, 1, 0)
+                else
+                    healthLabel.TextColor3 = Color3.new(1, 0, 0)
+                end
+            end
+        else
+            updateConnection:Disconnect()
+        end
+    end)
+
+    table.insert(espConnections, updateConnection)
+    
+    -- Recreate ESP on respawn
+    local charAddedConnection = target.CharacterAdded:Connect(function()
+        createESP(target)
+    end)
+    table.insert(espConnections, charAddedConnection)
+    
+    local charRemovingConnection = target.CharacterRemoving:Connect(function()
+        if highlight then highlight:Destroy() end
+        if billboard then billboard:Destroy() end
+    end)
+    table.insert(espConnections, charRemovingConnection)
+end
+
+local function toggleESP()
+    espEnabled = not espEnabled
+    ESPToggle.Text = "ESP: " .. (espEnabled and "ON" or "OFF")
+    
+    if espEnabled then
+        createNotification("ESP", "ESP enabled", 3)
+        
+        -- Apply to all existing players
+        for _, target in ipairs(Players:GetPlayers()) do
+            if target ~= LocalPlayer and target.Character then
+                createESP(target)
+            end
+        end
+        
+        -- Listen for new players
+        local playerAddedConnection = Players.PlayerAdded:Connect(function(target)
+            target.CharacterAdded:Connect(function()
+                if espEnabled then
+                    createESP(target)
+                end
+            end)
+        end)
+        table.insert(espConnections, playerAddedConnection)
+        
+        -- Auto-reopen on death
+        local deathConnection = LocalPlayer.CharacterAdded:Connect(function()
+            wait(1)
+            if espEnabled then
+                for _, target in ipairs(Players:GetPlayers()) do
+                    if target ~= LocalPlayer and target.Character then
+                        createESP(target)
+                    end
+                end
+            end
+        end)
+        table.insert(espConnections, deathConnection)
+        
+    else
+        createNotification("ESP", "ESP disabled", 3)
+        
+        -- Disable all ESP connections
+        for _, connection in ipairs(espConnections) do
+            connection:Disconnect()
+        end
+        espConnections = {}
+        
+        -- Remove all ESP visuals
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player.Character then
+                local esp = player.Character:FindFirstChild(player.Name .. "ESP")
+                if esp then esp:Destroy() end
+                
+                local info = player.Character:FindFirstChild(player.Name .. "Info")
+                if info then info:Destroy() end
+            end
+        end
+    end
+end
+
+-- Aimbot Functions
+local function getClosestEnemyToCursor()
+    local closestPlayer = nil
+    local shortestDistance = math.huge
+
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("Head") then
+            local head = player.Character.Head
+            local screenPoint, onScreen = Camera:WorldToScreenPoint(head.Position)
+            if onScreen then
+                local distance = (Vector2.new(screenPoint.X, screenPoint.Y) - Vector2.new(Mouse.X, Mouse.Y)).Magnitude
+                if distance < shortestDistance then
+                    shortestDistance = distance
+                    closestPlayer = player
+                end
+            end
+        end
+    end
+
+    return closestPlayer
+end
+
+local function toggleAimbot()
+    aimbotEnabled = not aimbotEnabled
+    AimbotToggle.Text = "Aimbot: " .. (aimbotEnabled and "ON" or "OFF")
+    AimbotToggle.BackgroundColor3 = aimbotEnabled and Color3.fromRGB(0, 170, 0) or Color3.fromRGB(80, 80, 80)
+    
+    if aimbotEnabled then
+        createNotification("Aimbot", "Aimbot enabled - Press F2 to toggle", 3)
+    else
+        createNotification("Aimbot", "Aimbot disabled", 3)
+    end
+end
+
+-- Spectate Functions
+local function toggleSpectate()
+    spectateEnabled = not spectateEnabled
+    SpectateToggle.Text = "Spectate: " .. (spectateEnabled and "ON" or "OFF")
+    StopSpectateButton.Visible = spectateEnabled
+    
+    if spectateEnabled then
+        createNotification("Spectate", "Click on a player in the spectate list to spectate them", 3)
+    else
+        createNotification("Spectate", "Spectate disabled", 3)
+        
+        -- Return camera to local player
+        if LocalPlayer.Character then
+            local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                Camera.CameraSubject = humanoid
+            end
+        end
+    end
+end
+
+local function stopSpectating()
+    if LocalPlayer.Character then
+        local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            Camera.CameraSubject = humanoid
+            createNotification("Spectate", "Stopped spectating", 3)
+        end
+    end
+end
+
+local function changeWalkSpeed(increase)
+    local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        if increase then
+            humanoid.WalkSpeed = humanoid.WalkSpeed + 5
+        else
+            humanoid.WalkSpeed = math.max(0, humanoid.WalkSpeed - 5)
+        end
+        WalkSpeedValue.Text = tostring(humanoid.WalkSpeed)
+    end
+end
+
+local function resetWalkSpeed()
+    local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        humanoid.WalkSpeed = originalWalkSpeed
+        WalkSpeedValue.Text = tostring(originalWalkSpeed)
+    end
+end
+
+local function rejoinServer()
+    createNotification("Rejoin", "Rejoining server...", 3)
+    game:GetService("TeleportService"):TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer)
+end
+
+local function resetCharacter()
+    createNotification("Reset", "Resetting character...", 3)
+    local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        humanoid.Health = 0
+    end
+end
+
+local function toggleMinimize()
+    isMinimized = not isMinimized
+    
+    if isMinimized then
+        -- Minimize: Hide content but keep title bar visible
+        ContentFrame.Visible = false
+        TabContainer.Visible = false
+        MainFrame.Size = UDim2.new(0, 380, 0, 30)
+        MinimizeButton.Text = "+"
+        createNotification("GUI", "GUI minimized", 2)
+    else
+        -- Restore: Show everything
+        ContentFrame.Visible = true
+        TabContainer.Visible = true
+        MainFrame.Size = UDim2.new(0, 380, 0, 450)
+        MinimizeButton.Text = "_"
+        createNotification("GUI", "GUI restored", 2)
+    end
+end
+
+-- Teleportation Functions
+local function saveCurrentLocation()
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        savedLocation = LocalPlayer.Character.HumanoidRootPart.CFrame
+        LocationStatusLabel.Text = "Location saved!"
+        createNotification("Teleportation", "Current location saved", 3)
+    else
+        createNotification("Teleportation", "Could not save location - Character not found", 3)
+    end
+end
+
+local function teleportToSavedLocation()
+    if savedLocation and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        LocalPlayer.Character.HumanoidRootPart.CFrame = savedLocation
+        createNotification("Teleportation", "Teleported to saved location", 3)
+    else
+        createNotification("Teleportation", "No location saved or character not found", 3)
+    end
+end
+
+local function resetSavedLocation()
+    savedLocation = nil
+    LocationStatusLabel.Text = "No location saved"
+    createNotification("Teleportation", "Saved location reset", 3)
+end
+
+-- Event Connections
+CloseButton.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+    createNotification("GUI", "GUI closed", 2)
+end)
+
+MinimizeButton.MouseButton1Click:Connect(toggleMinimize)
+
+-- Tab switching
+MovementTabButton.MouseButton1Click:Connect(function()
+    MovementTab.Visible = true
+    PlayerTab.Visible = false
+    VisualTab.Visible = false
+    CombatTab.Visible = false
+    TeleportationTab.Visible = false
+    OtherTab.Visible = false
+    MovementTabButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    PlayerTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    VisualTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    CombatTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    TeleportationTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    OtherTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+end)
+
+PlayerTabButton.MouseButton1Click:Connect(function()
+    MovementTab.Visible = false
+    PlayerTab.Visible = true
+    VisualTab.Visible = false
+    CombatTab.Visible = false
+    TeleportationTab.Visible = false
+    OtherTab.Visible = false
+    MovementTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    PlayerTabButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    VisualTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    CombatTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    TeleportationTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    OtherTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    updatePlayerList()
+end)
+
+VisualTabButton.MouseButton1Click:Connect(function()
+    MovementTab.Visible = false
+    PlayerTab.Visible = false
+    VisualTab.Visible = true
+    CombatTab.Visible = false
+    TeleportationTab.Visible = false
+    OtherTab.Visible = false
+    MovementTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    PlayerTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    VisualTabButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    CombatTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    TeleportationTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    OtherTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+end)
+
+CombatTabButton.MouseButton1Click:Connect(function()
+    MovementTab.Visible = false
+    PlayerTab.Visible = false
+    VisualTab.Visible = false
+    CombatTab.Visible = true
+    TeleportationTab.Visible = false
+    OtherTab.Visible = false
+    MovementTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    PlayerTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    VisualTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    CombatTabButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    TeleportationTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    OtherTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+end)
+
+TeleportationTabButton.MouseButton1Click:Connect(function()
+    MovementTab.Visible = false
+    PlayerTab.Visible = false
+    VisualTab.Visible = false
+    CombatTab.Visible = false
+    TeleportationTab.Visible = true
+    OtherTab.Visible = false
+    MovementTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    PlayerTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    VisualTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    CombatTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    TeleportationTabButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    OtherTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+end)
+
+OtherTabButton.MouseButton1Click:Connect(function()
+    MovementTab.Visible = false
+    PlayerTab.Visible = false
+    VisualTab.Visible = false
+    CombatTab.Visible = false
+    TeleportationTab.Visible = false
+    OtherTab.Visible = true
+    MovementTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    PlayerTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    VisualTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    CombatTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    TeleportationTabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    OtherTabButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+end)
+
+-- Feature toggles
+FlyToggle.MouseButton1Click:Connect(toggleFly)
+NoclipToggle.MouseButton1Click:Connect(toggleNoclip)
+FlingToggle.MouseButton1Click:Connect(toggleFling)
+SpinToggle.MouseButton1Click:Connect(toggleSpin)
+ESPToggle.MouseButton1Click:Connect(toggleESP)
+AimbotToggle.MouseButton1Click:Connect(toggleAimbot)
+SpectateToggle.MouseButton1Click:Connect(toggleSpectate)
+StopSpectateButton.MouseButton1Click:Connect(stopSpectating)
+
+-- NEW: Enable Click to Teleport by default
+toggleClickTeleport()
+
+-- Speed controls
+FlySpeedIncrease.MouseButton1Click:Connect(function()
+    changeFlySpeed(true)
+end)
+
+FlySpeedDecrease.MouseButton1Click:Connect(function()
+    changeFlySpeed(false)
+end)
+
+WalkSpeedIncrease.MouseButton1Click:Connect(function()
+    changeWalkSpeed(true)
+end)
+
+WalkSpeedDecrease.MouseButton1Click:Connect(function()
+    changeWalkSpeed(false)
+end)
+
+WalkSpeedReset.MouseButton1Click:Connect(resetWalkSpeed)
+
+-- Other buttons
+RejoinButton.MouseButton1Click:Connect(rejoinServer)
+ResetCharacterButton.MouseButton1Click:Connect(resetCharacter)
+
+-- Teleportation buttons
+SaveLocationButton.MouseButton1Click:Connect(saveCurrentLocation)
+TeleportToLocationButton.MouseButton1Click:Connect(teleportToSavedLocation)
+ResetLocationButton.MouseButton1Click:Connect(resetSavedLocation)
+
+-- Player list updates
+Players.PlayerAdded:Connect(updatePlayerList)
+Players.PlayerRemoving:Connect(updatePlayerList)
+
+-- Keybinds for ESP (F1), Aimbot (F2), and Minimize (F3)
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if not gameProcessed then
+        if input.KeyCode == Enum.KeyCode.F1 then
+            toggleESP()
+        elseif input.KeyCode == Enum.KeyCode.F2 then
+            toggleAimbot()
+        elseif input.KeyCode == Enum.KeyCode.F3 then
+            toggleMinimize()
+        end
+    end
+end)
+
+-- Aimbot loop
+RunService.RenderStepped:Connect(function()
+    if aimbotEnabled and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
+        local target = getClosestEnemyToCursor()
+        if target and target.Character and target.Character:FindFirstChild("Head") then
+            Camera.CFrame = CFrame.new(Camera.CFrame.Position, target.Character.Head.Position)
+        end
+    end
+end)
+
+-- Initialize
+updatePlayerList()
+createNotification("Ultimate Admin GUI", "Loaded successfully! Made by maggakos", 5)
+createNotification("Keybinds", "F1: ESP, F2: Aimbot, F3: Minimize GUI", 5)
+createNotification("Click Teleport", "Ctrl+Alt+Left Click to teleport", 5)
+
+-- Persist across respawns
+LocalPlayer.CharacterAdded:Connect(function(character)
+    -- Reset states on respawn
+    flyEnabled = false
+    FlyToggle.Text = "Fly: OFF"
+    
+    noclipEnabled = false
+    NoclipToggle.Text = "Noclip: OFF"
+    
+    flingEnabled = false
+    FlingToggle.Text = "Fling: OFF"
+    
+    spinEnabled = false
+    SpinToggle.Text = "Spin: OFF"
+    
+    -- Clean up flight objects
+    if bg then
+        bg:Destroy()
+        bg = nil
+    end
+    if bv then
+        bv:Destroy()
+        bv = nil
+    end
+    
+    -- Reset walk speed
+    task.wait(1) -- Wait for character to fully load
+    resetWalkSpeed()
+    
+    createNotification("Respawn", "Character respawned - Features reset", 3)
+end)
